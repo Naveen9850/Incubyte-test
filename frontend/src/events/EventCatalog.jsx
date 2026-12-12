@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
 import { listUpcomingEvents, searchEvents } from '../api/eventApi'
+import TicketBookingDialog from '../booking/TicketBookingDialog'
 
 const EMPTY_FILTERS = {
   name: '',
@@ -31,8 +32,9 @@ function formatPrice(value) {
   }).format(value)
 }
 
-function EventCard({ event }) {
+function EventCard({ event, onBooked }) {
   const soldOut = event.seats_available <= 0
+  const [bookingOpen, setBookingOpen] = useState(false)
 
   return (
     <article
@@ -67,6 +69,27 @@ function EventCard({ event }) {
             </p>
           </div>
         </div>
+
+        <button
+          type="button"
+          disabled={soldOut}
+          onClick={() => setBookingOpen(true)}
+          className="mt-5 w-full rounded-xl bg-slate-950 px-4 py-3 font-bold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-slate-300"
+        >
+          {soldOut ? 'Unavailable' : 'Book tickets'}
+        </button>
+
+        {bookingOpen && (
+          <div className="mt-5">
+            <TicketBookingDialog
+              event={event}
+              onBooked={(booking) => {
+                onBooked?.(booking)
+                setBookingOpen(false)
+              }}
+            />
+          </div>
+        )}
       </div>
     </article>
   )
@@ -157,6 +180,14 @@ export default function EventCatalog() {
         .catch((requestError) => setError(requestError.message || 'Unable to load events'))
         .finally(() => setIsLoading(false))
     }
+  }
+
+  const handleBooked = (booking) => {
+    setEvents((current) => current.map((event) =>
+      event.id === booking.event_id
+        ? { ...event, seats_available: booking.remaining_seats }
+        : event
+    ))
   }
 
   if (authLoading) {
@@ -292,7 +323,7 @@ export default function EventCatalog() {
 
         {!isLoading && !error && events.length > 0 && (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {events.map((event) => <EventCard key={event.id} event={event} />)}
+            {events.map((event) => <EventCard key={event.id} event={event} onBooked={handleBooked} />)}
           </div>
         )}
       </section>
