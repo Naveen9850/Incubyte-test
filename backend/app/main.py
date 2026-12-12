@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.auth import router as auth_router
 from app.api.routes.bookings import router as bookings_router
@@ -9,6 +10,14 @@ from app.db.session import create_database_tables
 
 
 app = FastAPI(title="Event Ticket Booking API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 migrate_legacy_monetary_records()
 create_database_tables()
 create_initial_admin_from_environment()
