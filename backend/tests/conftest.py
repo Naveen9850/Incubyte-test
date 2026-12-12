@@ -10,6 +10,9 @@ import pytest
 _test_directory = tempfile.TemporaryDirectory(prefix="event_booking_test_")
 TEST_DATABASE_PATH = Path(_test_directory.name) / "event_booking.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DATABASE_PATH.as_posix()}"
+os.environ["JWT_SECRET_KEY"] = "test-secret-key-for-authentication"
+os.environ["JWT_ALGORITHM"] = "HS256"
+os.environ["JWT_ACCESS_TOKEN_EXPIRE_MINUTES"] = "30"
 
 
 @pytest.fixture(autouse=True)
