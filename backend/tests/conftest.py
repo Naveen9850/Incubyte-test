@@ -20,11 +20,13 @@ def isolate_database_tables():
     from sqlalchemy import delete
 
     from app.db.session import SessionLocal
+    from app.models.booking import Booking
     from app.models.event import Event
     from app.models.user import User
 
     db = SessionLocal()
     try:
+        db.execute(delete(Booking))
         db.execute(delete(Event))
         db.execute(delete(User))
         db.commit()
@@ -35,6 +37,7 @@ def isolate_database_tables():
 
     db = SessionLocal()
     try:
+        db.execute(delete(Booking))
         db.execute(delete(Event))
         db.execute(delete(User))
         db.commit()

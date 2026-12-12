@@ -8,7 +8,7 @@ EventCategory = Literal["concert", "conference", "sports", "theatre"]
 
 
 class EventSearchFilters(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     name: str | None = Field(default=None, max_length=200)
     venue: str | None = Field(default=None, max_length=200)
@@ -53,7 +53,7 @@ class EventSearchFilters(BaseModel):
 
 
 class EventRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     code: str = Field(min_length=1, max_length=50)
     name: str = Field(min_length=1, max_length=200)
