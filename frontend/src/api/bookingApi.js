@@ -31,3 +31,23 @@ export async function bookEvent(eventId, tickets) {
     body: JSON.stringify({ tickets }),
   })
 }
+
+export async function getMyBookings() {
+  const bookings = await request('/api/bookings/me', { method: 'GET' })
+
+  try {
+    const events = await request('/api/events/search', { method: 'GET' })
+    const eventById = new Map(events.map((event) => [event.id, event]))
+
+    return bookings.map((booking) => ({
+      ...booking,
+      event: booking.event || eventById.get(booking.event_id) || null,
+    }))
+  } catch {
+    return bookings
+  }
+}
+
+export async function cancelBooking(bookingId) {
+  return request(`/api/bookings/${bookingId}/cancel`, { method: 'POST' })
+}

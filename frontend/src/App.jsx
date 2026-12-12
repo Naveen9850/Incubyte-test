@@ -4,10 +4,12 @@ import { AuthProvider, useAuth } from './auth/AuthContext'
 import LoginForm from './auth/LoginForm'
 import RegisterForm from './auth/RegisterForm'
 import EventCatalog from './events/EventCatalog'
+import MyBookings from './bookings/MyBookings'
 import './App.css'
 
 function AuthenticationPage() {
   const [mode, setMode] = useState('login')
+  const [authenticatedView, setAuthenticatedView] = useState('events')
   const { isAuthenticated, user, logout } = useAuth()
 
   if (isAuthenticated) {
@@ -15,8 +17,22 @@ function AuthenticationPage() {
       <div>
         <nav className="fixed left-0 right-0 top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur" aria-label="Application navigation">
           <div className="mx-auto flex max-w-7xl items-center justify-between">
-            <p className="font-black tracking-tight text-slate-950">Evently</p>
-            <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setAuthenticatedView('events')} className="font-black tracking-tight text-slate-950">Evently</button>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => setAuthenticatedView('events')}
+                className={`rounded-full px-3 py-2 text-sm font-bold ${authenticatedView === 'events' ? 'bg-slate-950 text-white' : 'text-slate-600'}`}
+              >
+                Events
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthenticatedView('bookings')}
+                className={`rounded-full px-3 py-2 text-sm font-bold ${authenticatedView === 'bookings' ? 'bg-slate-950 text-white' : 'text-slate-600'}`}
+              >
+                My bookings
+              </button>
               <span className="hidden text-sm font-semibold text-slate-600 sm:inline">{user?.email}</span>
               <button
                 type="button"
@@ -29,7 +45,7 @@ function AuthenticationPage() {
           </div>
         </nav>
         <div className="pt-[57px]">
-          <EventCatalog />
+          {authenticatedView === 'events' ? <EventCatalog /> : <MyBookings />}
         </div>
       </div>
     )
