@@ -12,6 +12,7 @@ from app.api.schemas.events import (
     EventRequest,
     EventResponse,
 )
+from app.core.money import decimal_to_paise
 from app.models.event import Event
 
 
@@ -131,6 +132,16 @@ def search_events(
     if min_price is not None and max_price is not None and min_price > max_price:
         raise HTTPException(status_code=422, detail="min_price must be less than or equal to max_price")
 
+    min_paise = None
+    max_paise = None
+    try:
+        if min_price is not None:
+            min_paise = decimal_to_paise(min_price)
+        if max_price is not None:
+            max_paise = decimal_to_paise(max_price)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
     now = datetime.now(timezone.utc)
     events = db.scalars(select(Event).order_by(Event.date_time.asc())).all()
     matches: list[Event] = []
@@ -152,9 +163,9 @@ def search_events(
             continue
         if date_to and event_time > date_to:
             continue
-        if min_price is not None and event.ticket_price < min_price:
+        if min_paise is not None and event.ticket_price_paise < min_paise:
             continue
-        if max_price is not None and event.ticket_price > max_price:
+        if max_paise is not None and event.ticket_price_paise > max_paise:
             continue
         matches.append(event)
 

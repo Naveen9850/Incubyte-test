@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db, get_current_user
 from app.api.schemas.bookings import BookingRequest, BookingResponse
+from app.core.money import paise_to_decimal
 from app.models.booking import Booking
 from app.models.event import Event
 
@@ -36,8 +37,8 @@ def book_event(
     if event.seats_available < request.tickets:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Insufficient seats available")
 
-    unit_price = event.ticket_price
-    total_price = round(unit_price * request.tickets, 2)
+    unit_price_paise = event.ticket_price_paise
+    total_price_paise = unit_price_paise * request.tickets
 
     try:
         result = db.execute(
@@ -58,8 +59,8 @@ def book_event(
             user_id=current_user.id,
             event_id=event_id,
             tickets=request.tickets,
-            unit_price=unit_price,
-            total_price=total_price,
+            unit_price=paise_to_decimal(unit_price_paise),
+            total_price=paise_to_decimal(total_price_paise),
             status="confirmed",
         )
         db.add(booking)

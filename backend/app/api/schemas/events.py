@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.core.money import decimal_to_paise
+
 
 EventCategory = Literal["concert", "conference", "sports", "theatre"]
 
@@ -23,6 +25,14 @@ class EventSearchFilters(BaseModel):
     date_to: datetime | None = None
     min_price: float | None = Field(default=None, ge=0)
     max_price: float | None = Field(default=None, ge=0)
+
+    @field_validator("min_price", "max_price", mode="before")
+    @classmethod
+    def validate_search_price(cls, value):
+        if value is None:
+            return None
+        decimal_to_paise(value)
+        return value
 
     @field_validator("name", "venue")
     @classmethod
@@ -68,6 +78,12 @@ class EventRequest(BaseModel):
     date_time: datetime
     ticket_price: float = Field(gt=0)
     seats_available: int = Field(ge=0)
+
+    @field_validator("ticket_price", mode="before")
+    @classmethod
+    def validate_ticket_price(cls, value):
+        decimal_to_paise(value)
+        return value
 
     @field_validator("code", "name", "venue")
     @classmethod
