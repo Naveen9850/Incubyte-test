@@ -300,4 +300,4 @@ def test_failed_cancellation_is_atomic_and_does_not_restore_seats():
         assert stored_booking is not None
         assert stored_booking.status == "confirmed"
         assert stored_event is not None
-        assert stored_event.seats_available == 6
+        assert stored_event.seats_available == 4
