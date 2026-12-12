@@ -16,6 +16,33 @@ os.environ["JWT_ACCESS_TOKEN_EXPIRE_MINUTES"] = "30"
 
 
 @pytest.fixture(autouse=True)
+def isolate_database_tables():
+    from sqlalchemy import delete
+
+    from app.db.session import SessionLocal
+    from app.models.event import Event
+    from app.models.user import User
+
+    db = SessionLocal()
+    try:
+        db.execute(delete(Event))
+        db.execute(delete(User))
+        db.commit()
+    finally:
+        db.close()
+
+    yield
+
+    db = SessionLocal()
+    try:
+        db.execute(delete(Event))
+        db.execute(delete(User))
+        db.commit()
+    finally:
+        db.close()
+
+
+@pytest.fixture(autouse=True)
 def dispose_database_connections_after_test():
     yield
     try:

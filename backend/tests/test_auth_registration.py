@@ -60,11 +60,14 @@ def test_register_stores_a_password_hash_not_plain_text():
 
     assert response.status_code == 201
 
-    with sqlite3.connect(TEST_DATABASE_PATH) as connection:
+    connection = sqlite3.connect(TEST_DATABASE_PATH)
+    try:
         stored_hash = connection.execute(
             "SELECT password_hash FROM users WHERE email = ?",
             (email.lower(),),
         ).fetchone()
+    finally:
+        connection.close()
 
     assert stored_hash is not None
     assert stored_hash[0] != password
