@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import LoginForm from './auth/LoginForm'
 import RegisterForm from './auth/RegisterForm'
+import EventCatalog from './events/EventCatalog'
 import './App.css'
 
 function AuthenticationPage() {
@@ -11,20 +12,26 @@ function AuthenticationPage() {
 
   if (isAuthenticated) {
     return (
-      <main className="auth-shell flex min-h-screen items-center justify-center px-4">
-        <section className="auth-card w-full max-w-lg rounded-3xl bg-white p-8 text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.22em] text-amber-600">Welcome</p>
-          <h1 className="mt-2 text-3xl font-black text-slate-950">{user?.email}</h1>
-          <p className="mt-3 text-slate-600">You are securely signed in and ready to explore events.</p>
-          <button
-            type="button"
-            onClick={logout}
-            className="mt-6 rounded-xl bg-slate-950 px-5 py-3 font-bold text-white hover:bg-amber-600"
-          >
-            Logout
-          </button>
-        </section>
-      </main>
+      <div>
+        <nav className="fixed left-0 right-0 top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur" aria-label="Application navigation">
+          <div className="mx-auto flex max-w-7xl items-center justify-between">
+            <p className="font-black tracking-tight text-slate-950">Evently</p>
+            <div className="flex items-center gap-3">
+              <span className="hidden text-sm font-semibold text-slate-600 sm:inline">{user?.email}</span>
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded-full border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 hover:border-slate-950 hover:text-slate-950"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </nav>
+        <div className="pt-[57px]">
+          <EventCatalog />
+        </div>
+      </div>
     )
   }
 
