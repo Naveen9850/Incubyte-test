@@ -7,6 +7,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 EventCategory = Literal["concert", "conference", "sports", "theatre"]
 
 
+class AddSeatsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seats: int = Field(strict=True, gt=0)
+
+
 class EventSearchFilters(BaseModel):
     model_config = ConfigDict(extra="ignore")
 

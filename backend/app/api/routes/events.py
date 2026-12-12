@@ -1,12 +1,13 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db, get_current_user, require_admin
 from app.api.schemas.events import (
+    AddSeatsRequest,
     EventCategory,
     EventRequest,
     EventResponse,
@@ -58,6 +59,40 @@ def create_event(
 
     db.refresh(event)
     return event
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: int,
+    request: AddSeatsRequest,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+) -> Event:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+
+    try:
+        result = db.execute(
+            update(Event)
+            .where(Event.id == event_id)
+            .values(seats_available=Event.seats_available + request.seats)
+            .execution_options(synchronize_session=False)
+        )
+
+        if result.rowcount != 1:
+            db.rollback()
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+
+        db.commit()
+        db.refresh(event)
+        return event
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
 
 
 @router.get("", response_model=list[EventResponse])
