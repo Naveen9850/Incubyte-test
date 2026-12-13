@@ -199,13 +199,13 @@ def test_booking_and_cancel_operations_remain_owned_by_authenticated_user():
 
 def test_wrong_signature_jwt_is_rejected():
     email = unique_email("wrong-signature")
+    valid_token = register_user(email)
+    assert client.get(
+        "/api/auth/me", headers={"Authorization": f"Bearer {valid_token}"}
+    ).status_code == 200
 
     forged_token = jwt.encode(
-        {
-            "sub": email,
-            "role": "admin",
-            "exp": datetime.now(timezone.utc) + timedelta(minutes=30),
-        },
+        jwt.get_unverified_claims(valid_token),
         "incorrect-secret",
         algorithm=ALGORITHM,
     )
@@ -272,8 +272,9 @@ def test_direct_database_insert_rejects_negative_seats():
 
         try:
             db.commit()
-        except IntegrityError:
+        except IntegrityError as error:
             db.rollback()
+            assert "CHECK constraint failed: ck_events_seats_non_negative" in str(error.orig)
         else:
             db.rollback()
             assert False, "Database allowed a negative seat inventory"

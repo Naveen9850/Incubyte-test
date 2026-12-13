@@ -209,6 +209,7 @@ describe('admin event create, edit, delete and add seats', () => {
 
     await waitFor(() => {
       expect(adminApi.updateEvent).toHaveBeenCalledWith(1, expect.objectContaining({ name: 'Updated Summit' }))
+      expect(adminApi.updateEvent).toHaveBeenCalledWith(1, expect.objectContaining({ expected_seats_available: 120 }))
     })
   })
 

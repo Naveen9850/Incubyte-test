@@ -143,6 +143,39 @@ def test_create_rejects_duplicate_event_code():
     assert "code" in second.json()["detail"].lower()
 
 
+def test_stale_edits_preserve_sales_additions_and_cancellations():
+    headers = {"Authorization": f"Bearer {make_admin()}"}
+    original = client.post("/api/events", json=valid_event(), headers=headers).json()
+    url = f"/api/events/{original['id']}"
+
+    def edit(snapshot, expected):
+        response = client.put(url, headers=headers, json={**snapshot, "venue": "New hall"})
+        assert response.status_code == 200
+        assert response.json()["venue"] == "New hall"
+        assert response.json()["seats_available"] == expected
+        return response.json()
+
+    assert client.post(url + "/add-seats", headers=headers, json={"seats": 5}).status_code == 200
+    added = edit(original, 105)
+    sale = client.post(url + "/book", headers=headers, json={"tickets": 3})
+    assert sale.status_code == 201
+    sold = edit(added, 102)
+    cancel = f"/api/bookings/{sale.json()['id']}/cancel"
+    assert client.post(cancel, headers=headers).status_code == 200
+    edit(sold, 105)
+
+
+def test_explicit_inventory_edit_requires_matching_original_count():
+    headers = {"Authorization": f"Bearer {make_admin()}"}
+    event = client.post("/api/events", json=valid_event(), headers=headers).json()
+    url = f"/api/events/{event['id']}"
+    change = {**event, "expected_seats_available": 100, "seats_available": 90}
+    assert client.put(url, headers=headers, json=change).json()["seats_available"] == 90
+    stale = client.put(url, headers=headers, json={**change, "seats_available": 95})
+    assert stale.status_code == 409
+    assert client.get("/api/events", headers=headers).json()[0]["seats_available"] == 90
+
+
 def test_admin_can_update_event():
     token = make_admin()
     created = client.post(
