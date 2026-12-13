@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import case, select, update
+from sqlalchemy import case, delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -236,6 +236,13 @@ def delete_event(
     if event is None:
         raise HTTPException(status_code=404, detail="Event not found")
 
-    db.delete(event)
+    # Guard the DELETE itself so a booking committed after lookup is protected.
+    result = db.execute(
+        delete(Event).where(Event.id == event_id, ~has_bookings())
+        .execution_options(synchronize_session=False)
+    )
+    if result.rowcount != 1:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Cannot delete an event with booking history.")
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
