@@ -195,3 +195,85 @@ def test_booking_and_cancel_operations_remain_owned_by_authenticated_user():
     assert my_bookings_other.status_code == 200
     assert my_bookings_other.json() == []
     assert cancel_other.status_code == 403
+
+
+def test_wrong_signature_jwt_is_rejected():
+    email = unique_email("wrong-signature")
+
+    forged_token = jwt.encode(
+        {
+            "sub": email,
+            "role": "admin",
+            "exp": datetime.now(timezone.utc) + timedelta(minutes=30),
+        },
+        "incorrect-secret",
+        algorithm=ALGORITHM,
+    )
+
+    response = client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {forged_token}"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_event_start_time_is_rejected_after_it_passes():
+    admin_email = unique_email("timing-admin")
+    password = "StrongPassword123!"
+    assert client.post("/api/auth/register", json={"email": admin_email, "password": password}).status_code == 201
+
+    with SessionLocal() as db:
+        admin = db.query(User).filter(User.email == admin_email).one()
+        admin.role = "admin"
+        db.commit()
+
+    admin_login = client.post("/api/auth/login", json={"email": admin_email, "password": password})
+    admin_token = admin_login.json()["access_token"]
+
+    payload = future_event_payload("TIMING-CHARACTERIZATION")
+    payload["date_time"] = (datetime.now(timezone.utc) - timedelta(microseconds=1)).isoformat()
+
+    created = client.post(
+        "/api/events",
+        json=payload,
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert created.status_code == 201
+
+    user_email = unique_email("timing-user")
+    user_token = register_user(user_email, password)
+
+    booking = client.post(
+        f"/api/events/{created.json()['id']}/book",
+        json={"tickets": 1},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert booking.status_code == 409
+
+
+def test_direct_database_insert_rejects_negative_seats():
+    from sqlalchemy.exc import IntegrityError
+
+    from app.models.event import Event
+
+    with SessionLocal() as db:
+        event = Event(
+            code=f"NEGATIVE-SEATS-{uuid.uuid4().hex[:8].upper()}",
+            name="Negative Seat Characterization",
+            venue="Test Hall",
+            category="conference",
+            date_time=datetime.now(timezone.utc) + timedelta(days=30),
+            ticket_price=25.0,
+            seats_available=-1,
+        )
+        db.add(event)
+
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+        else:
+            db.rollback()
+            assert False, "Database allowed a negative seat inventory"
