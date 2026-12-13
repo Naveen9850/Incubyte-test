@@ -5,6 +5,7 @@ import LoginForm from './auth/LoginForm'
 import RegisterForm from './auth/RegisterForm'
 import EventCatalog from './events/EventCatalog'
 import MyBookings from './bookings/MyBookings'
+import AdminDashboard from './admin/AdminDashboard'
 import './App.css'
 
 function AuthenticationPage() {
@@ -33,6 +34,15 @@ function AuthenticationPage() {
               >
                 My bookings
               </button>
+              {user?.role === 'admin' && (
+                <button
+                  type="button"
+                  onClick={() => setAuthenticatedView('admin')}
+                  className={`rounded-full px-3 py-2 text-sm font-bold ${authenticatedView === 'admin' ? 'bg-slate-950 text-white' : 'text-slate-600'}`}
+                >
+                  Admin
+                </button>
+              )}
               <span className="hidden text-sm font-semibold text-slate-600 sm:inline">{user?.email}</span>
               <button
                 type="button"
@@ -45,7 +55,9 @@ function AuthenticationPage() {
           </div>
         </nav>
         <div className="pt-[57px]">
-          {authenticatedView === 'events' ? <EventCatalog /> : <MyBookings />}
+          {authenticatedView === 'events' && <EventCatalog />}
+          {authenticatedView === 'bookings' && <MyBookings />}
+          {authenticatedView === 'admin' && user?.role === 'admin' && <AdminDashboard />}
         </div>
       </div>
     )
