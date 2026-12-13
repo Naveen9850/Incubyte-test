@@ -123,6 +123,17 @@ describe('admin access and listing', () => {
 })
 
 describe('admin event create, edit, delete and add seats', () => {
+  it('dismisses the named create dialog on keyboard cancellation without saving', async () => {
+    renderDashboard()
+    const trigger = await screen.findByRole('button', { name: /create event/i })
+    await userEvent.setup().click(trigger)
+    const dialog = screen.getByRole('dialog', { name: /create event/i })
+    await userEvent.setup().keyboard('{Escape}')
+    expect(dialog).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(adminApi.createEvent).not.toHaveBeenCalled()
+  })
+
   it.each(['2027-06-15T19:30:47', '2027-06-16T01:00:47+05:30'])(
     'shows local time and preserves the instant when editing %s', async (date_time) => {
       adminApi.listEvents.mockResolvedValue([{ ...events[0], date_time }])

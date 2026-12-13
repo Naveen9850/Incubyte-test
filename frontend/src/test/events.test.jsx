@@ -5,6 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import EventCatalog from '../events/EventCatalog'
 import { AuthProvider } from '../auth/AuthContext'
 import * as eventApi from '../api/eventApi'
+import { bookEvent } from '../api/bookingApi'
+
+vi.mock('../api/bookingApi', () => ({ bookEvent: vi.fn() }))
 import * as authApi from '../api/authApi'
 
 vi.mock('../api/eventApi', () => ({
@@ -62,6 +65,23 @@ beforeEach(() => {
 })
 
 describe('event listing', () => {
+  it('keeps confirmation visible after the final seats sell and returns to the catalog', async () => {
+    eventApi.listUpcomingEvents.mockResolvedValue([{ ...events[0], seats_available: 2 }])
+    bookEvent.mockResolvedValue({ event_id: 1, tickets: 2, total_price: 99.98 })
+    const user = userEvent.setup()
+    renderCatalog()
+    await user.click(await screen.findByRole('button', { name: /book tickets/i }))
+    const dialog = screen.getByRole('dialog', { name: /book tickets/i })
+    await user.click(within(dialog).getByRole('button', { name: /increase/i }))
+    expect(within(dialog).getByRole('button', { name: /increase/i })).toBeDisabled()
+    expect(within(dialog).getByText(/99\.98/)).toBeVisible()
+    await user.click(within(dialog).getByRole('button', { name: /confirm booking/i }))
+    expect(await within(dialog).findByText(/booking confirmed/i)).toBeVisible()
+    await user.click(within(dialog).getByRole('button', { name: /close/i }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText(/sold out/i)).toBeVisible()
+  })
+
   it('fetches and displays upcoming events with all assessment fields', async () => {
     renderCatalog()
 
