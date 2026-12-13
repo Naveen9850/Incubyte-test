@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { listUpcomingEvents, searchEvents } from '../api/eventApi'
 import TicketBookingDialog from '../booking/TicketBookingDialog'
+import { apiDate } from './eventTime'
+import { useUpcoming } from './useUpcoming'
 
 const EMPTY_FILTERS = {
   name: '',
@@ -22,7 +24,7 @@ function formatDate(value) {
     year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-  }).format(new Date(value))
+  }).format(apiDate(value))
 }
 
 function formatPrice(value) {
@@ -34,6 +36,7 @@ function formatPrice(value) {
 
 function EventCard({ event, onBooked }) {
   const soldOut = event.seats_available <= 0
+  const upcoming = useUpcoming(event.date_time)
   const [bookingOpen, setBookingOpen] = useState(false)
 
   return (
@@ -72,14 +75,14 @@ function EventCard({ event, onBooked }) {
 
         <button
           type="button"
-          disabled={soldOut}
+          disabled={soldOut || !upcoming}
           onClick={() => setBookingOpen(true)}
           className="mt-5 w-full rounded-xl bg-slate-950 px-4 py-3 font-bold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-slate-300"
         >
-          {soldOut ? 'Unavailable' : 'Book tickets'}
+          {!upcoming ? 'Event started' : soldOut ? 'Unavailable' : 'Book tickets'}
         </button>
 
-        {bookingOpen && (
+        {bookingOpen && upcoming && (
           <div className="mt-5">
             <TicketBookingDialog
               event={event}

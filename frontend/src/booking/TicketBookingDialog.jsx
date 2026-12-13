@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
 import { bookEvent } from '../api/bookingApi'
+import { apiDate } from '../events/eventTime'
 
 function toPaise(value) {
   const [rupees, paise = ''] = String(value).split('.')
@@ -60,6 +61,10 @@ export default function TicketBookingDialog({ event, onBooked }) {
   const handleSubmit = async (submitEvent) => {
     submitEvent.preventDefault()
     if (isSubmitting) return
+    if (!(apiDate(event.date_time) > Date.now())) {
+      setValidationError('Event started')
+      return
+    }
     setApiError('')
     setConfirmation(null)
 
