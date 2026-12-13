@@ -268,6 +268,31 @@ def test_unauthenticated_user_cannot_update_or_delete_event():
     assert delete.status_code == 401
 
 
+def test_sqlite_connections_enforce_booking_references():
+    from app.db.session import engine
+
+    for _ in range(2):
+        with engine.connect() as db:
+            assert db.exec_driver_sql("PRAGMA foreign_keys").scalar_one() == 1
+
+
+def test_deletion_preserves_confirmed_and_cancelled_history():
+    headers = {"Authorization": f"Bearer {make_admin()}"}
+    event = client.post("/api/events", json=valid_event(), headers=headers).json()
+    url = f"/api/events/{event['id']}"
+    booking = client.post(url + "/book", headers=headers, json={"tickets": 1}).json()
+    for status in ("confirmed", "cancelled"):
+        if status == "cancelled":
+            cancel = f"/api/bookings/{booking['id']}/cancel"
+            assert client.post(cancel, headers=headers).status_code == 200
+        response = client.delete(url, headers=headers)
+        assert response.status_code == 409
+        assert "booking" in response.json()["detail"].lower()
+        assert client.get("/api/events", headers=headers).json()[0]["id"] == event["id"]
+        history = client.get("/api/bookings/me", headers=headers).json()
+        assert history == [{**booking, "status": status}]
+
+
 def test_admin_can_delete_event():
     token = make_admin()
     created = client.post(
