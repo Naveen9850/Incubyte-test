@@ -1,29 +1,7 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
-
-function getAccessToken() {
-  return window.localStorage.getItem('access_token')
-}
-
-async function request(path) {
-  const headers = new Headers({ 'Content-Type': 'application/json' })
-  const token = getAccessToken()
-  if (token) headers.set('Authorization', `Bearer ${token}`)
-
-  const response = await fetch(`${API_BASE_URL}${path}`, { headers })
-  const contentType = response.headers.get('content-type') || ''
-  const data = contentType.includes('application/json') ? await response.json() : null
-
-  if (!response.ok) {
-    const error = new Error(data?.detail || 'The request could not be completed.')
-    error.status = response.status
-    throw error
-  }
-
-  return data
-}
+import { apiRequest } from './apiClient'
 
 export async function listUpcomingEvents() {
-  return request('/api/events')
+  return apiRequest('/api/events')
 }
 
 export async function searchEvents(filters = {}) {
@@ -42,5 +20,5 @@ export async function searchEvents(filters = {}) {
   }
 
   const query = params.toString()
-  return request(`/api/events/search${query ? `?${query}` : ''}`)
+  return apiRequest(`/api/events/search${query ? `?${query}` : ''}`)
 }
