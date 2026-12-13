@@ -1,5 +1,6 @@
 import sqlite3
 import uuid
+import pytest
 from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
@@ -219,3 +220,11 @@ def test_existing_real_database_records_are_migrated_to_paise():
 
     assert isinstance(event_ticket_price, int)
     assert event_ticket_price == 1999
+    with sqlite3.connect(TEST_DATABASE_PATH) as connection:
+        with pytest.raises(
+            sqlite3.IntegrityError,
+            match="ck_events_seats_non_negative",
+        ):
+            connection.execute(
+                "UPDATE events SET seats_available = -1 WHERE id = 900001"
+            )

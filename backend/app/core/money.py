@@ -60,7 +60,9 @@ def migrate_legacy_monetary_records() -> None:
                     category VARCHAR(50) NOT NULL,
                     date_time DATETIME NOT NULL,
                     ticket_price INTEGER NOT NULL,
-                    seats_available INTEGER NOT NULL
+                    seats_available INTEGER NOT NULL,
+                    CONSTRAINT ck_events_seats_non_negative
+                        CHECK (seats_available >= 0)
                 )
             """))
 
