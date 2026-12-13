@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
 import * as adminApi from '../api/adminApi'
+import { apiDate, localMinute } from '../events/eventTime'
 
 const EMPTY_EVENT = {
   code: '',
@@ -24,7 +25,7 @@ function formatDate(value) {
     year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-  }).format(new Date(value))
+  }).format(apiDate(value))
 }
 
 function formatPrice(value) {
@@ -97,7 +98,7 @@ export default function AdminDashboard() {
       name: event.name,
       venue: event.venue,
       category: event.category,
-      date_time: event.date_time ? event.date_time.slice(0, 16) : '',
+      date_time: event.date_time ? localMinute(event.date_time) : '',
       ticket_price: String(event.ticket_price),
       seats_available: String(event.seats_available),
     })
@@ -135,7 +136,10 @@ export default function AdminDashboard() {
       name: form.name.trim(),
       venue: form.venue.trim(),
       category: form.category,
-      date_time: new Date(form.date_time).toISOString(),
+      // Keep the original seconds and offset choice when only other fields change.
+      date_time: editingEvent && localMinute(editingEvent.date_time) === form.date_time
+        ? apiDate(editingEvent.date_time).toISOString()
+        : new Date(form.date_time).toISOString(),
       ticket_price: Number(form.ticket_price),
       seats_available: Number(form.seats_available),
     }
