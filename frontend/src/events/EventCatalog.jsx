@@ -1,3 +1,4 @@
+import EventArt from './EventArt'
 import { useEffect, useMemo, useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
@@ -42,46 +43,35 @@ function EventCard({ event, onBooked }) {
   return (
     <article
       data-testid={`event-card-${event.id}`}
-      className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+      className="event-card"
     >
-      <div className="h-44 bg-[linear-gradient(135deg,#0f172a,#334155)] p-6 text-white">
-        <div className="flex h-full flex-col justify-between">
-          <div className="flex items-start justify-between gap-3">
-            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] backdrop-blur">
-              {event.category}
-            </span>
-            {soldOut && <span className="rounded-full bg-red-500 px-3 py-1 text-xs font-black uppercase tracking-wide">Sold out</span>}
-          </div>
-          <h2 className="text-2xl font-black leading-tight">{event.name}</h2>
+      <EventArt category={event.category} />
+      <span className="category">{event.category}</span>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="event-date">{formatDate(event.date_time)}</p>
+        <h2 className="mt-2 text-2xl font-bold">{event.name}</h2>
+        <p className="mt-2 flex items-center gap-2 text-slate-600">
+          <svg aria-hidden="true" width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" strokeWidth="1.7">
+            <path d="M10 21S2 14 2 9a8 8 0 1 1 16 0c0 5-8 12-8 12Z"/><circle cx="10" cy="9" r="3"/>
+          </svg>
+          {event.venue}
+        </p>
+        <p className="mb-5 mt-3 text-sm font-semibold">
+          <span className={soldOut || !upcoming ? 'text-slate-600' : event.seats_available <= 10 ? 'text-amber-800' : 'text-emerald-800'}>
+            {!upcoming ? 'Booking closed' : soldOut ? 'Sold out' : event.seats_available + (event.seats_available === 1 ? ' seat left' : ' seats left')}
+          </span>
+        </p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+          <p className="text-xl font-bold">{formatPrice(event.ticket_price)}</p>
+          <button
+            type="button"
+            disabled={soldOut || !upcoming}
+            onClick={() => setBookingOpen(true)}
+            className="primary rounded-xl px-5 py-3 text-sm"
+          >
+            {!upcoming ? 'Event started' : soldOut ? 'Unavailable' : 'Book tickets'}
+          </button>
         </div>
-      </div>
-
-      <div className="p-6">
-        <p className="font-semibold text-slate-700">{event.venue}</p>
-        <p className="mt-2 text-sm text-slate-500">{formatDate(event.date_time)}</p>
-
-        <div className="mt-6 flex items-end justify-between gap-4 border-t border-slate-100 pt-5">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">From</p>
-            <p className="mt-1 text-xl font-black text-slate-950">{formatPrice(event.ticket_price)}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">Availability</p>
-            <p className={`mt-1 font-black ${soldOut ? 'text-red-600' : 'text-emerald-600'}`}>
-              {soldOut ? '0 seats' : `${event.seats_available} seats`}
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          disabled={soldOut || !upcoming}
-          onClick={() => setBookingOpen(true)}
-          className="mt-5 w-full rounded-xl bg-slate-950 px-4 py-3 font-bold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-slate-300"
-        >
-          {!upcoming ? 'Event started' : soldOut ? 'Unavailable' : 'Book tickets'}
-        </button>
-
         {bookingOpen && upcoming && (
           <TicketBookingDialog event={event} onBooked={onBooked} onClose={() => setBookingOpen(false)} />
         )}
@@ -200,16 +190,13 @@ export default function EventCatalog() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <section className="border-b border-slate-200 bg-slate-950 px-4 py-14 text-white">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-sm font-bold uppercase tracking-[0.24em] text-amber-400">Discover live experiences</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">Find your next unforgettable event</h1>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-8">
-        <div className="mb-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <section className="page-width pb-12">
+        <header className="page-title">
+          <p>Discover</p>
+          <h1>Upcoming events</h1>
+        </header>
+        <div className="filters">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-4">
             <label className="text-sm font-bold text-slate-700">
               Search by name
               <input
@@ -217,7 +204,7 @@ export default function EventCatalog() {
                 value={filters.name}
                 onChange={(event) => updateFilter('name', event.target.value)}
                 className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-amber-500"
-                placeholder="Event name"
+                placeholder="Search events"
               />
             </label>
 
@@ -228,7 +215,7 @@ export default function EventCatalog() {
                 value={filters.venue}
                 onChange={(event) => updateFilter('venue', event.target.value)}
                 className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-amber-500"
-                placeholder="Venue"
+                placeholder="Any venue"
               />
             </label>
 
@@ -276,7 +263,7 @@ export default function EventCatalog() {
             </label>
 
             <label className="text-sm font-bold text-slate-700">
-              Minimum price
+              Minimum price (&#8377;)
               <input
                 type="number"
                 min="0"
@@ -287,7 +274,7 @@ export default function EventCatalog() {
             </label>
 
             <label className="text-sm font-bold text-slate-700">
-              Maximum price
+              Maximum price (&#8377;)
               <input
                 type="number"
                 min="0"
@@ -317,7 +304,7 @@ export default function EventCatalog() {
         )}
 
         {!isLoading && !error && events.length > 0 && (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => <EventCard key={event.id} event={event} onBooked={handleBooked} />)}
           </div>
         )}

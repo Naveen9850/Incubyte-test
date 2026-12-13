@@ -29,7 +29,7 @@ body:has(dialog[open]) { overflow: hidden; }
   padding-inline: 14px;
 }
 .links button { height: 74px; border-bottom: 3px solid transparent; }
-.links [aria-current] { color: var(--accent); border-color: currentColor; }
+.links [aria-current], .links [aria-current]:hover { color: var(--accent); border-color: currentColor; }
 .links .admin::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #7456c4; margin-right: 7px; }
 .account { max-width: 20vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .9rem; }
 .logout { border: 1px solid var(--line); border-radius: 10px; }
@@ -40,4 +40,59 @@ body:has(dialog[open]) { overflow: hidden; }
   .links button { flex: 1 0 auto; height: 50px; padding-inline: 5px; font-size: .875rem; }
   .brand { font-size: 1.45rem; }
   .brand img { width: 32px; }
+}
+
+.page-title { padding: clamp(26px, 4vw, 52px) 0 26px; }
+.page-title p, .category {
+  text-transform: uppercase;
+  font-size: .74rem;
+  font-weight: 750;
+  letter-spacing: .15em;
+}
+.page-title p, .event-date { color: var(--accent); }
+.page-title h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); font-weight: 780; letter-spacing: -.055em; margin-top: 6px; }
+.filters, .event-card, .management, .ticket {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 3px 8px #1d193006;
+}
+.filters { margin-bottom: 28px; padding: clamp(14px, 2vw, 24px); }
+.filters button { color: var(--accent); background: #fff3f4; border-color: transparent; height: 46px; }
+.filters :is(input,select) { height: 46px; }
+.event-card { display: flex; flex-direction: column; position: relative; min-width: 0; }
+.event-card:hover { box-shadow: 0 6px 24px #20183810; }
+.event-art { width: 100%; height: 152px; border-radius: 17px 17px 0 0; }
+.category { position: absolute; top: 14px; left: 14px; background: white; border-radius: 6px; padding: 6px 10px; font-size: .67rem; }
+.event-date { font-size: .9rem; font-weight: 650; }
+.event-card .primary:disabled { background: #eeedf3; color: #575265; opacity: 1; }
+.event-card svg { flex-shrink: 0; }
+.history { max-width: 950px; }
+.ticket { border-left: 5px solid var(--accent); }
+.ticket:has(.bg-slate-200) { border-left-color: #a5a1b4; }
+.management { overflow: hidden; }
+.management table { width: 100%; font-size: .9rem; }
+.management th { text-align: left; background: #f1f0f6; color: #534c67; font-size: .82rem; }
+.management :is(th,td) { padding: 18px 14px; }
+.management td { border-top: 1px solid var(--line); }
+.management td:first-child { width: 29%; max-width: 320px; }
+.management td:last-child { width: 280px; }
+.management tbody tr:hover { background: #faf9ff; }
+.modal label input, .modal select { font-weight: 400; }
+.modal h2 { letter-spacing: -.025em; }
+.modal button[type=submit]:disabled, .auth-card button:disabled { cursor: wait; }
+@media (max-width: 960px) {
+  .management { background: none; border: none; box-shadow: none; }
+  .management :is(table,tbody,tr,td) { display: block; }
+  .management thead { position: absolute; clip-path: inset(50%); }
+  .management tr { padding: 16px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+  .management td { width: 100% !important; max-width: none !important; padding: 6px 0; border: none; }
+  .management td[data-label] { display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+  .management td[data-label]::before { content: attr(data-label); color: #655e78; text-align: left; }
+  .management td:last-child { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 8px; }
+}
+@media (max-width: 480px) {
+  .filters label:nth-last-child(-n+4) { font-size: .8rem; }
+  .filters :is(input,select) { padding-inline: 7px; font-size: .9rem; }
+  .management button { flex-grow: 1; padding-inline: 8px; }
 }

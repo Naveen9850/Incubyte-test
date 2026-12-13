@@ -122,14 +122,11 @@ export default function MyBookings() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <section className="border-b border-slate-200 bg-slate-950 px-4 py-14 text-white">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-sm font-bold uppercase tracking-[0.24em] text-amber-400">Your tickets</p>
-          <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">My bookings</h1>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-5xl px-4 py-8">
+      <section className="page-width history pb-12">
+        <header className="page-title">
+          <p>Your tickets</p>
+          <h1>My bookings</h1>
+        </header>
         {isLoading && <div role="status" className="rounded-2xl border border-slate-200 bg-white p-10 text-center font-bold text-slate-600">Loading bookings…</div>}
         {error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center font-bold text-red-700">{error}</div>}
         {cancellationError && <div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-5 text-center font-bold text-red-700">{cancellationError}</div>}
@@ -137,7 +134,7 @@ export default function MyBookings() {
         {!isLoading && !error && bookings.length === 0 && (
           <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center">
             <h2 className="text-xl font-black text-slate-950">No bookings yet</h2>
-            <p className="mt-2 text-slate-600">Your confirmed event tickets will appear here.</p>
+            <p className="mt-2 text-slate-600">Choose an event from Events to book your first tickets.</p>
           </div>
         )}
 
@@ -157,22 +154,23 @@ export default function MyBookings() {
             <article
               key={booking.id}
               data-testid={`booking-card-${booking.id}`}
-              className="mb-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+              className="ticket mb-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
             >
               <div className="p-6 sm:p-7">
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Booking #{booking.id}</p>
                     <h2 className="mt-2 text-2xl font-black text-slate-950">{eventName}</h2>
+                    {event?.date_time && <p className="event-date mt-2">{formatDate(event.date_time)}</p>}
                     {eventVenue && <p className="mt-2 font-semibold text-slate-700">{eventVenue}</p>}
                   </div>
 
-                  <span className={`h-fit rounded-full px-3 py-1 text-xs font-black uppercase tracking-wide ${cancelled ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                  <span className={`h-fit w-fit rounded-full px-3 py-1 text-xs font-black uppercase tracking-wide ${cancelled ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-700'}`}>
                     {cancelled ? 'Cancelled' : 'Confirmed'}
                   </span>
                 </div>
 
-                <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-4">
+                <div className="mt-6 grid grid-cols-2 gap-4 border-t border-dashed border-slate-300 pt-5 sm:grid-cols-4">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">Tickets</p>
                     <p className="mt-1 font-black text-slate-950">{booking.tickets} tickets</p>

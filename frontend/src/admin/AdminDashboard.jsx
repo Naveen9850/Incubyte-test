@@ -205,16 +205,13 @@ export default function AdminDashboard() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <section className="border-b border-slate-200 bg-slate-950 px-4 py-12 text-white">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-sm font-bold uppercase tracking-[0.24em] text-amber-400">Administration</p>
-          <h1 className="mt-3 text-4xl font-black tracking-tight">Event management</h1>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-8">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-2xl font-black text-slate-950">Existing events</h2>
+      <section className="page-width pb-12">
+        <header className="page-title">
+          <p>Administration</p>
+          <h1>Event management</h1>
+        </header>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Existing events</h2>
           <button type="button" onClick={openCreate} className="rounded-xl bg-amber-500 px-4 py-3 font-bold text-slate-950 hover:bg-amber-400">
             Create event
           </button>
@@ -236,30 +233,45 @@ export default function AdminDashboard() {
         )}
 
         {!isLoading && !error && events.length > 0 && (
-          <div className="space-y-4">
-            {events.map((event) => (
-              <article key={event.id} data-testid={`event-row-${event.id}`} className="grid gap-5 rounded-3xl border border-slate-200 bg-white p-5 md:grid-cols-[1fr_auto]">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{event.code}</p>
-                  <h3 className="mt-1 text-xl font-black text-slate-950">{event.name}</h3>
-                  <p className="mt-2 text-sm font-semibold text-slate-700">{event.venue} · {event.category}</p>
-                  <p className="mt-1 text-sm text-slate-500">{formatDate(event.date_time)} · {formatPrice(event.ticket_price)} · {event.seats_available} seats</p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 md:justify-end">
-                  <button type="button" onClick={() => openEdit(event)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700">Edit</button>
-                  <button type="button" onClick={() => setDeletingEvent(event)} className="rounded-xl border border-red-200 px-3 py-2 text-sm font-bold text-red-700">Delete</button>
-                  <button
-                    type="button"
-                    onClick={() => setAddingSeatsEvent(event)}
-                    aria-hidden={addingSeatsEvent ? 'true' : undefined}
-                    className="rounded-xl border border-amber-300 px-3 py-2 text-sm font-bold text-amber-700"
-                  >
-                    Add seats
-                  </button>
-                </div>
-              </article>
-            ))}
+          <div className="management">
+            <table>
+              <caption className="sr-only">Upcoming events and ticket inventory</caption>
+              <thead>
+                <tr><th>Event</th><th>Date and time</th><th>Ticket price</th><th>Available seats</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                {events.map((event) => (
+                  <tr key={event.id} data-testid={`event-row-${event.id}`}>
+                    <td>
+                      <p className="text-xs font-bold tracking-wider text-slate-600">{event.code}</p>
+                      <h3 className="my-1 text-lg font-bold">{event.name}</h3>
+                      <p className="text-sm text-slate-600">{event.venue} &middot; {event.category}</p>
+                    </td>
+                    <td data-label="Date and time">{formatDate(event.date_time)}</td>
+                    <td data-label="Ticket price">{formatPrice(event.ticket_price)}</td>
+                    <td data-label="Available seats">
+                      <strong className={event.seats_available ? 'text-emerald-800' : 'text-red-700'}>
+                        {event.seats_available} seats
+                      </strong>
+                    </td>
+                    <td>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" onClick={() => openEdit(event)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700">Edit</button>
+                        <button type="button" onClick={() => setDeletingEvent(event)} className="rounded-xl border border-red-200 px-3 py-2 text-sm font-bold text-red-700">Delete</button>
+                        <button
+                          type="button"
+                          onClick={() => setAddingSeatsEvent(event)}
+                          aria-hidden={addingSeatsEvent ? 'true' : undefined}
+                          className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-violet-800"
+                        >
+                          Add seats
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </section>
@@ -272,15 +284,15 @@ export default function AdminDashboard() {
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className="text-sm font-bold text-slate-700">Event code
                 <input aria-label="Event code" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" />
-                {formErrors.code && <p className="mt-2 text-sm font-bold text-red-600">{formErrors.code}</p>}
+                {formErrors.code && <p role="alert" className="mt-2 text-sm font-bold text-red-600">{formErrors.code}</p>}
               </label>
               <label className="text-sm font-bold text-slate-700">Event name
                 <input aria-label="Event name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" />
-                {formErrors.name && <p className="mt-2 text-sm font-bold text-red-600">{formErrors.name}</p>}
+                {formErrors.name && <p role="alert" className="mt-2 text-sm font-bold text-red-600">{formErrors.name}</p>}
               </label>
               <label className="text-sm font-bold text-slate-700">Venue
                 <input aria-label="Venue" value={form.venue} onChange={(event) => setForm({ ...form, venue: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" />
-                {formErrors.venue && <p className="mt-2 text-sm font-bold text-red-600">{formErrors.venue}</p>}
+                {formErrors.venue && <p role="alert" className="mt-2 text-sm font-bold text-red-600">{formErrors.venue}</p>}
               </label>
               <label className="text-sm font-bold text-slate-700">Category
                 <select aria-label="Category" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5">
@@ -290,17 +302,17 @@ export default function AdminDashboard() {
                   <option value="theatre">Theatre</option>
                 </select>
               </label>
-              <label className="text-sm font-bold text-slate-700">Date and time
+              <label className="text-sm font-bold text-slate-700 sm:col-span-2">Date and time
                 <input aria-label="Date and time" type="datetime-local" value={form.date_time} onChange={(event) => setForm({ ...form, date_time: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" />
-                {formErrors.dateTime && <p className="mt-2 text-sm font-bold text-red-600">{formErrors.dateTime}</p>}
+                {formErrors.dateTime && <p role="alert" className="mt-2 text-sm font-bold text-red-600">{formErrors.dateTime}</p>}
               </label>
-              <label className="text-sm font-bold text-slate-700">Ticket price
+              <label className="text-sm font-bold text-slate-700">Ticket price (&#8377;)
                 <input aria-label="Ticket price" type="number" step="0.01" min="0" value={form.ticket_price} onChange={(event) => setForm({ ...form, ticket_price: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" />
-                {formErrors.ticketPrice && <p className="mt-2 text-sm font-bold text-red-600">{formErrors.ticketPrice}</p>}
+                {formErrors.ticketPrice && <p role="alert" className="mt-2 text-sm font-bold text-red-600">{formErrors.ticketPrice}</p>}
               </label>
               <label className="text-sm font-bold text-slate-700">Available seats
                 <input aria-label="Available seats" type="number" min="0" step="1" value={form.seats_available} onChange={(event) => setForm({ ...form, seats_available: event.target.value })} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" />
-                {formErrors.seats && <p className="mt-2 text-sm font-bold text-red-600">{formErrors.seats}</p>}
+                {formErrors.seats && <p role="alert" className="mt-2 text-sm font-bold text-red-600">{formErrors.seats}</p>}
               </label>
             </div>
 
@@ -336,7 +348,7 @@ export default function AdminDashboard() {
             <label className="mt-5 block text-sm font-bold text-slate-700">Seats to add
               <input aria-label="Seats to add" type="number" min="1" step="1" value={seatsToAdd} onChange={(event) => setSeatsToAdd(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" />
             </label>
-            {seatsError && <p className="mt-2 text-sm font-bold text-red-600">{seatsError}</p>}
+            {seatsError && <p role="alert" className="mt-2 text-sm font-bold text-red-600">{seatsError}</p>}
             <div className="mt-6 flex justify-end gap-3">
               <button type="button" onClick={() => setAddingSeatsEvent(null)} className="rounded-xl border border-slate-300 px-4 py-3 font-bold">Cancel</button>
               <button type="submit" disabled={isSubmitting} className="rounded-xl bg-amber-500 px-4 py-3 font-bold disabled:opacity-60">{isSubmitting ? 'Adding…' : 'Add seats'}</button>
