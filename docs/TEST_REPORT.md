@@ -63,6 +63,22 @@ The application ran on loopback ports 8000 and 5173. FastAPI bootstrapped a temp
 
 Earlier test and feature pairs include `87b035f` and `2f7e7cc` for concurrent booking. The commit order is evidence of sequencing only. Search and monetary precision combined tests and implementation, and admin characterization tests followed the initial dashboard.
 
+### Development screenshots
+
+These historical frontend totals cover all suites in each run. The three import failures stopped the affected suite before its assertions ran. The screenshots do not document a separate refactoring step.
+
+| Area | Original capture | Passing run |
+| --- | --- | --- |
+| Authentication | [Commit adding authentication tests](../screenshots/tdd/authentication-tests-commit.png). No test output is visible. | The event search run below includes seven passing authentication tests. |
+| Event search | [Staged tests and commit](../screenshots/tdd/event-search-tests-commit.png) for filter reset, empty results and search errors. No failing run is shown. | [19 passed](../screenshots/tdd/event-search-green.png), including 12 event tests. |
+| Ticket booking | [Unresolved TicketBookingDialog import](../screenshots/tdd/booking-import-failure.png). The other suites passed 19 tests. | [29 passed](../screenshots/tdd/booking-green.png), including 10 booking tests. |
+| My Bookings | [Unresolved MyBookings import](../screenshots/tdd/my-bookings-import-failure.png). The other suites passed 29 tests. | [41 passed](../screenshots/tdd/my-bookings-green.png), including 12 My Bookings tests. |
+| Admin dashboard | [Unresolved AdminDashboard import](../screenshots/tdd/admin-dashboard-import-failure.png). The other suites passed 41 tests. | [53 passed](../screenshots/tdd/admin-dashboard-green.png), including 12 dashboard tests, with 91.3% overall line coverage. |
+
+The search, booking and My Bookings passing runs also show a React `act()` warning. The [characterization capture](../screenshots/tdd/authorization-characterization-commit.png) shows a staged authorization test diff and a commit adding backend and dashboard tests. It shows no test result.
+
+The original images predate the attribution corrections. The corresponding Git trees match for authentication (`13569bb` → `d3b8ca4`), event search (`4886333` → `8378e85`) and characterization (`6eb44fe` → `f16c173`).
+
 ## Scope and limitations
 
 - Desktop and mobile browser emulation used 1366 × 900 and 390 × 844 viewport settings. Physical devices, other operating systems and production hosting were not tested.

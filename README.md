@@ -147,6 +147,8 @@ Create and update use `code`, `name`, `venue`, `category`, `date_time`, `ticket_
 
 ## Screenshots
 
+The [TDD screenshot guide](docs/TEST_REPORT.md#development-screenshots) explains the [ten original terminal captures](screenshots/tdd/), including test commits, suite import failures and passing frontend runs.
+
 The running React and FastAPI application used a separate demonstration database. The catalog appears above.
 
 | Sign in | Choose tickets |
