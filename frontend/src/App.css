@@ -13,3 +13,31 @@ body:has(dialog[open]) { overflow: hidden; }
 .stepper button { width: 44px; font-size: 22px; }
 .stepper input { width: 52px; text-align: center; appearance: textfield; }
 .stepper input::-webkit-inner-spin-button { appearance: none; }
+
+.page-width { width: min(1192px, 92%); margin: auto; }
+.topbar { background: white; border-bottom: 1px solid var(--line); }
+.topbar .page-width, .links, .brand { display: flex; align-items: center; }
+.brand { gap: 8px; font-size: 1.75rem; font-weight: 800; letter-spacing: -.065em; }
+.brand img { width: 38px; }
+.topbar .brand:hover { background: transparent; }
+.topbar .page-width { gap: 24px; }
+.links { gap: 12px; margin-right: auto; }
+.links button, .logout {
+  color: #555167;
+  font-size: .925rem;
+  font-weight: 650;
+  padding-inline: 14px;
+}
+.links button { height: 74px; border-bottom: 3px solid transparent; }
+.links [aria-current] { color: var(--accent); border-color: currentColor; }
+.links .admin::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #7456c4; margin-right: 7px; }
+.account { max-width: 20vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .9rem; }
+.logout { border: 1px solid var(--line); border-radius: 10px; }
+@media (max-width: 940px) { .account { display: none; } }
+@media (max-width: 760px) {
+  .topbar .page-width { flex-wrap: wrap; justify-content: space-between; padding-top: 10px; gap: 4px; }
+  .links { order: 3; width: 100%; gap: 0; }
+  .links button { flex: 1 0 auto; height: 50px; padding-inline: 5px; font-size: .875rem; }
+  .brand { font-size: 1.45rem; }
+  .brand img { width: 32px; }
+}
