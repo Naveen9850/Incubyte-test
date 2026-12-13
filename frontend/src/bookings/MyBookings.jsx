@@ -2,6 +2,25 @@ import { useEffect, useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
 import { cancelBooking, getMyBookings } from '../api/bookingApi'
+import { apiDate } from '../events/eventTime'
+import { useUpcoming } from '../events/useUpcoming'
+
+function CancelButton({ booking, cancellingId, onCancel }) {
+  const start = booking.event?.date_time
+  const upcoming = useUpcoming(start)
+  if (!upcoming || booking.status !== 'confirmed') return null
+
+  return (
+    <button
+      type="button"
+      onClick={() => apiDate(start) > Date.now() && onCancel(booking.id)}
+      disabled={cancellingId !== null}
+      className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {cancellingId === booking.id ? 'Cancelling…' : 'Cancel booking'}
+    </button>
+  )
+}
 
 function formatDate(value) {
   if (!value) return 'Date unavailable'
@@ -11,7 +30,7 @@ function formatDate(value) {
     year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-  }).format(new Date(value))
+  }).format(apiDate(value))
 }
 
 function formatPrice(value) {
@@ -26,7 +45,7 @@ function getErrorMessage(error) {
 }
 
 export default function MyBookings() {
-  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth()
   const [bookings, setBookings] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
@@ -174,15 +193,8 @@ export default function MyBookings() {
                   </div>
                 </div>
 
-                {!cancelled && (
-                  <button
-                    type="button"
-                    onClick={() => handleCancel(booking.id)}
-                    disabled={cancellingId !== null}
-                    className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {cancellingId === booking.id ? 'Cancelling…' : 'Cancel booking'}
-                  </button>
+                {booking.user_id === user.id && (
+                  <CancelButton booking={booking} cancellingId={cancellingId} onCancel={handleCancel} />
                 )}
               </div>
             </article>
