@@ -5,8 +5,20 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
-backend/*.db
-backend/tests/*.db
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+venv/
+.venv-*/
+*.bundle
+*.pem
+*.key
+*.log
+coverage.xml
+.coverage.*
 
 # Environment
 .env
