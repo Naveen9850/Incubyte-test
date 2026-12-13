@@ -1,0 +1,2 @@
+# Preserve native conversation exports, including line endings.
+prompts/** -text
