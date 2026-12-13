@@ -83,15 +83,7 @@ function EventCard({ event, onBooked }) {
         </button>
 
         {bookingOpen && upcoming && (
-          <div className="mt-5">
-            <TicketBookingDialog
-              event={event}
-              onBooked={(booking) => {
-                onBooked?.(booking)
-                setBookingOpen(false)
-              }}
-            />
-          </div>
+          <TicketBookingDialog event={event} onBooked={onBooked} onClose={() => setBookingOpen(false)} />
         )}
       </div>
     </article>

@@ -1,3 +1,4 @@
+import Modal from '../Modal'
 import { useEffect, useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
@@ -264,7 +265,7 @@ export default function AdminDashboard() {
       </section>
 
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+        <Modal title={editingEvent ? 'Edit event' : 'Create event'} onDismiss={() => !isSubmitting && setFormOpen(false)}>
           <form onSubmit={submitEvent} className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6" noValidate>
             <h2 className="text-2xl font-black text-slate-950">{editingEvent ? 'Edit event' : 'Create event'}</h2>
 
@@ -310,11 +311,11 @@ export default function AdminDashboard() {
               <button type="submit" disabled={isSubmitting} className="rounded-xl bg-slate-950 px-4 py-3 font-bold text-white disabled:opacity-60">{isSubmitting ? 'Saving…' : 'Save event'}</button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
 
       {deletingEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+        <Modal title="Confirm deletion" onDismiss={() => !isSubmitting && setDeletingEvent(null)}>
           <div className="w-full max-w-md rounded-3xl bg-white p-6 text-center">
             <h2 className="text-xl font-black text-slate-950">Confirm deletion</h2>
             <p className="mt-2 text-slate-600">Delete {deletingEvent.name}?</p>
@@ -324,11 +325,11 @@ export default function AdminDashboard() {
               <button type="button" onClick={confirmDelete} disabled={isSubmitting} className="rounded-xl bg-red-600 px-4 py-3 font-bold text-white disabled:opacity-60">{isSubmitting ? 'Deleting…' : 'Confirm delete'}</button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {addingSeatsEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+        <Modal title="Add seats" onDismiss={() => !isSubmitting && setAddingSeatsEvent(null)}>
           <form onSubmit={submitSeats} className="w-full max-w-md rounded-3xl bg-white p-6" noValidate>
             <h2 className="text-xl font-black text-slate-950">Add seats</h2>
             <p className="mt-2 text-slate-600">{addingSeatsEvent.name}</p>
@@ -341,7 +342,7 @@ export default function AdminDashboard() {
               <button type="submit" disabled={isSubmitting} className="rounded-xl bg-amber-500 px-4 py-3 font-bold disabled:opacity-60">{isSubmitting ? 'Adding…' : 'Add seats'}</button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
     </main>
   )
