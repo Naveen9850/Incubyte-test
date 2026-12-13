@@ -101,6 +101,10 @@ class EventRequest(BaseModel):
         return value.astimezone(timezone.utc)
 
 
+class EventUpdate(EventRequest):
+    expected_seats_available: int | None = Field(default=None, strict=True, ge=0)
+
+
 class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

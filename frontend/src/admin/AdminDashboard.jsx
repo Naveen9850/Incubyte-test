@@ -147,7 +147,10 @@ export default function AdminDashboard() {
     setIsSubmitting(true)
     try {
       if (editingEvent) {
-        await adminApi.updateEvent(editingEvent.id, payload)
+        await adminApi.updateEvent(editingEvent.id, {
+          ...payload,
+          expected_seats_available: editingEvent.seats_available,
+        })
       } else {
         await adminApi.createEvent(payload)
       }

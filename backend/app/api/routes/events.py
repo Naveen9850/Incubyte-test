@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import select, update
+from sqlalchemy import case, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -11,9 +11,15 @@ from app.api.schemas.events import (
     EventCategory,
     EventRequest,
     EventResponse,
+    EventUpdate,
 )
 from app.core.money import decimal_to_paise
 from app.models.event import Event
+from app.models.booking import Booking
+
+
+def has_bookings():
+    return select(Booking.id).where(Booking.event_id == Event.id).exists()
 
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -175,7 +181,7 @@ def search_events(
 @router.put("/{event_id}", response_model=EventResponse)
 def update_event(
     event_id: int,
-    request: EventRequest,
+    request: EventUpdate,
     db: Session = Depends(get_db),
     _admin=Depends(require_admin),
 ) -> Event:
@@ -187,15 +193,30 @@ def update_event(
     if duplicate_code(db, code, exclude_id=event_id):
         raise HTTPException(status_code=409, detail="Event code already exists")
 
-    event.code = code
-    event.name = request.name
-    event.venue = request.venue
-    event.category = request.category
-    event.date_time = request.date_time
-    event.ticket_price = request.ticket_price
-    event.seats_available = request.seats_available
+    statement = update(Event).where(Event.id == event_id)
+    expected = request.expected_seats_available
+    if expected is None:
+        # Legacy clients can expand an unbooked event. A stale form cannot
+        # reverse a seat addition or reset an event with booking history.
+        seats = case(
+            (~has_bookings() & (Event.seats_available < request.seats_available), request.seats_available),
+            else_=Event.seats_available,
+        )
+    elif expected == request.seats_available:
+        seats = Event.seats_available  # Metadata-only edit, even if inventory moved.
+    else:
+        statement = statement.where(Event.seats_available == expected)
+        seats = request.seats_available
 
     try:
+        result = db.execute(statement.values(
+            code=code, name=request.name, venue=request.venue, category=request.category,
+            date_time=request.date_time, ticket_price_paise=decimal_to_paise(request.ticket_price),
+            seats_available=seats,
+        ).execution_options(synchronize_session=False))
+        if result.rowcount != 1:
+            db.rollback()
+            raise HTTPException(status_code=409, detail="Inventory changed. Reload the event and retry.")
         db.commit()
     except IntegrityError as error:
         db.rollback()
