@@ -64,6 +64,22 @@ def test_integer_inventory_and_mixed_money_survive_repeated_migration(legacy):
         legacy.rollback()
 
 
+def test_unrecognized_constraints_stop_rebuild_without_data_loss(legacy):
+    legacy.executescript("""
+        DROP TABLE bookings;
+        CREATE TABLE bookings (
+            id INTEGER PRIMARY KEY, user_id INTEGER, event_id INTEGER, tickets INTEGER,
+            unit_price INTEGER, total_price INTEGER, booked_at DATETIME, status TEXT,
+            UNIQUE(user_id, event_id, booked_at)
+        );
+        INSERT INTO bookings VALUES (9,7,42,2,1999,3998,'2026-01-01','confirmed');
+    """)
+    before = list(legacy.iterdump())
+    with pytest.raises(ValueError, match="Manual migration"):
+        money.migrate_legacy_monetary_records()
+    assert list(legacy.iterdump()) == before
+
+
 def test_bad_money_rolls_back_schema_and_data(legacy):
     legacy.execute("UPDATE bookings SET total_price=1.234")
     legacy.commit()
