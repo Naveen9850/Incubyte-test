@@ -92,7 +92,8 @@ def test_restore_missing_foreign_keys_after_previous_integer_conversion(legacy):
         INSERT INTO bookings VALUES (9,7,42,2,1999,3998,'2026-01-01','confirmed');
     """)
     money.migrate_legacy_monetary_records()
-    assert {row[2] for row in legacy.execute("PRAGMA foreign_key_list(bookings)")} == {"users", "events"}
+    # Read the table to refresh this connection's schema cache after external DDL.
     assert legacy.execute("SELECT total_price FROM bookings").fetchone() == (3998,)
+    assert {row[2] for row in legacy.execute("PRAGMA foreign_key_list(bookings)")} == {"users", "events"}
     with pytest.raises(sqlite3.IntegrityError, match="ck_events_seats_non_negative"):
         legacy.execute("UPDATE events SET seats_available=-1")
