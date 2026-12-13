@@ -62,6 +62,21 @@ beforeEach(() => {
 })
 
 describe('My Bookings listing', () => {
+  it.each([
+    ['past', { event: { ...confirmedBooking.event, date_time: '2020-01-01T12:00:00Z' } }],
+    ['missing event details', { event: null }],
+    ['another owner', { user_id: 2 }],
+  ])('does not offer cancellation for %s', async (_, changes) => {
+    bookingApi.getMyBookings.mockResolvedValue([{ ...confirmedBooking, ...changes }])
+    renderMyBookings()
+    const card = await screen.findByTestId('booking-card-21')
+    expect(within(card).queryByRole('button', { name: /cancel booking/i })).toBeNull()
+    if (!changes.user_id) {
+      expect(within(card).getByText(/99\.98/)).toBeInTheDocument()
+      expect(within(card).getByText(changes.event?.name || 'Event #12')).toBeInTheDocument()
+    }
+  })
+
   it('fetches and displays only the authenticated user booking history', async () => {
     renderMyBookings()
 
