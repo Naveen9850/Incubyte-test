@@ -123,6 +123,22 @@ describe('admin access and listing', () => {
 })
 
 describe('admin event create, edit, delete and add seats', () => {
+  it.each(['2027-06-15T19:30:47', '2027-06-16T01:00:47+05:30'])(
+    'shows local time and preserves the instant when editing %s', async (date_time) => {
+      adminApi.listEvents.mockResolvedValue([{ ...events[0], date_time }])
+      renderDashboard()
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button', { name: /edit/i }))
+      const instant = new Date('2027-06-15T19:30:47Z')
+      const local = screen.getByLabelText(/date and time/i).value
+      expect(new Date(local).getTime()).toBe(instant.getTime() - 47000)
+      await user.click(screen.getByRole('button', { name: /save event/i }))
+      expect(adminApi.updateEvent).toHaveBeenCalledWith(1, expect.objectContaining({
+        date_time: instant.toISOString(),
+      }))
+    },
+  )
+
   it('creates a new event and refreshes the event list', async () => {
     renderDashboard('admin')
     await screen.findByText('Admin Tech Summit')
@@ -141,6 +157,7 @@ describe('admin event create, edit, delete and add seats', () => {
 
     await waitFor(() => {
       expect(adminApi.createEvent).toHaveBeenCalledWith(expect.objectContaining({
+        date_time: new Date(2027, 7, 10, 18).toISOString(),
         code: 'ADMIN-003',
         name: 'New Conference',
         venue: 'Tech Hall',
