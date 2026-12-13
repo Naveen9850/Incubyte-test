@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -206,4 +206,25 @@ describe('event search and filters', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/search unavailable/i)
   })
+})
+
+it('disables booking and labels an already started event with seats', async () => {
+  eventApi.listUpcomingEvents.mockResolvedValue([{ ...events[0], date_time: '2020-01-01T00:00:00Z' }])
+  renderCatalog()
+  expect(await screen.findByRole('button', { name: /event started/i })).toBeDisabled()
+})
+
+it('closes the booking form at the exact start without a page refresh', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+  try {
+    vi.setSystemTime(new Date(Date.parse(futureDate) - 1000))
+    await act(async () => { renderCatalog() })
+    fireEvent.click(screen.getByRole('button', { name: /book tickets/i }))
+    expect(screen.getByLabelText(/ticket quantity/i)).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(1000))
+    expect(screen.queryByLabelText(/ticket quantity/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /event started/i })).toBeDisabled()
+  } finally {
+    vi.useRealTimers()
+  }
 })
