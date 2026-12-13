@@ -159,10 +159,24 @@ The running React and FastAPI application used a separate demonstration database
 
 ## My AI Usage
 
-**GitHub Copilot.** The saved conversations cover planning tests, backend authentication and event operations, booking and inventory rules, frontend components, and refactoring. Earlier commits also identify Copilot as a co-author.
+### GitHub Copilot
 
-**OpenAI Codex.** Codex compared the repository with the assessment, wrote and ran regression tests, implemented the event-time and inventory fixes, updated SQLite migrations and refined the React interface. It also verified clean installations, operated the live browser, checked HTTP responses and prepared the documentation and screenshots.
+I used GitHub Copilot for the initial backend and frontend implementation, boilerplate, tests, debugging and refactoring. Copilot generated the authorization and inventory characterization tests in `db440cd`.
 
-**Review and reflection.** I set the scope for each phase, required existing tests to remain intact, and approved the completed phases before proceeding. The verification work exposed a gap between component tests and actual use. For example, a booking test could pass while the catalog closed the dialog before the customer saw the receipt. A regression test now covers that interaction. The most useful part of the AI-assisted workflow was turning a proposed fix into a reproducible check. The live PUT check also showed why a successful HTTP status alone is insufficient when inventory can change.
+### ChatGPT
 
-The [test report](docs/TEST_REPORT.md) distinguishes executed checks from commit-history evidence. The assessment also requires the original conversation records under `prompts/` or public share links.
+I used ChatGPT for technical planning, architecture, edge cases and debugging. It helped review and verify the characterization tests, provided the database constraint in `622f000`, the migration and regression test changes in `e0578bb`, and the SQLite connection cleanup in `feedc43`. I implemented or reviewed those changes, ran the tests and created the commits.
+
+### OpenAI Codex
+
+Codex audited the repository against the assessment, wrote and ran regression tests, and helped fix booking eligibility, inventory consistency and SQLite migrations. It also refined the interface, checked the live application, verified clean installations and prepared documentation and screenshots. I set the scope and reviewed the work in phases. The [test report](docs/TEST_REPORT.md) distinguishes executed checks from commit-history evidence.
+
+### Personal Reflection
+
+Using AI tools throughout this assessment helped me develop features faster, identify edge cases and improve code quality. GitHub Copilot assisted with implementation and testing, ChatGPT provided technical guidance and debugging support, and OpenAI Codex helped with repository auditing, refactoring and final verification.
+
+One of my key learnings was that passing tests does not necessarily guarantee complete system correctness. Working on inventory consistency, database constraints and migrations helped me understand the importance of data integrity and backward compatibility.
+
+Following RED-GREEN-REFACTOR also helped me understand how to approach development incrementally and validate expected behavior before implementing fixes.
+
+This experience reinforced that AI is a useful development assistant, but understanding the implementation, verifying correctness and maintaining code quality remain the developer's responsibility. In future projects, I would maintain consistent AI attribution and document technical decisions from the beginning.

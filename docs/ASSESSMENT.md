@@ -9,41 +9,35 @@ Review of the original Event Ticket Booking System assessment on 13 December 202
 | Event management | All required fields, normalized unique codes, upcoming listing and five search dimensions are supported. Admin create, full update, seat addition and unbooked deletion passed. The [API notes](../README.md#api) explain inventory concurrency and history conflicts. |
 | Booking rules | Positive integers, inventory bounds, event timing, owner-only cancellation, one-time restoration and historical pricing are covered in the [test report](TEST_REPORT.md). |
 | React, HTML5, Tailwind and CSS | Customer and admin workflows, disabled booking, cancellation eligibility, mobile and desktop layouts checked. The start-time transition is covered by an automated test. |
-| Craftsmanship and Git | Separate test, fix and refactor commits are visible. Some earlier commits lack separate RED steps. Preserve the original evidence and be ready to explain those exceptions. |
+| Craftsmanship and Git | Separate test, fix and refactor commits are visible. Some earlier commits lack separate RED steps. The test report identifies those exceptions. |
 | README, setup, screenshots and test report | [README](../README.md) links seven live captures and the verification results. |
-| AI disclosure and interview | Review the README's **My AI Usage** for accuracy, add any other tools and personal observations, and be ready to explain one suggestion, its risks and the checks performed. |
-| Raw AI history | Incomplete. Follow the export checks below before committing records. |
-| Fresh, original submission | First commit `cd1e9ea` is dated 12 December 2026 at 17:54:08 IST. The author must establish that this followed receipt and confirm the repository was created for this assessment. Git dates alone cannot establish originality. |
-| Delivery | Pending. Choose a public GitHub repository link or a verified Git bundle after final approval. A deployed application is optional. |
+| AI disclosure and interview | The author approved the personal reflection in [My AI Usage](../README.md#my-ai-usage). It describes Copilot, ChatGPT and Codex contributions. Be ready to explain these decisions during the interview. |
+| Raw AI history | Every assessment session must be included. Check completeness and privacy before packaging. |
+| Fresh, original submission | The developer confirms this repository was created exclusively for this assessment and the assessment was received before the first commit, `fb76580`, on 12 December 2026 at 17:54:08 IST. |
+| Delivery | Private Git bundle selected. A public repository and live deployment are unnecessary for this route. |
 
-## Export checks
+## Attribution verification
 
-Three local GitHub Copilot JSON exports contain 33, 37 and 45 requests. Their request IDs are cumulative, with 45 distinct IDs in total. Retain the original exports. The latest request timestamp is 13 December at 12:13:07 IST, earlier than `37085d2`, `5fae74a`, `ecc4eca` and `e408210`. Check for later sessions or another tool covering this work. A timestamp alone does not establish whether a particular commit used AI.
+The 54 historical commits through `43d7e62` have 55 Git-recognized co-author trailers. GitHub Copilot appears on 29 commits, ChatGPT on four and OpenAI Codex on 22. Each trailer block follows two blank lines.
 
-No ChatGPT or OpenAI Codex transcripts or public share links were found under `prompts/`. Include this complete Codex conversation through final submission preparation and all other assessment sessions from any tool used. Verify whether separate ChatGPT sessions contributed. If a tool cannot store or export history, save a complete verbatim conversation and identify the tool. Do not summarize, reformat, merge or reconstruct conversations.
+- The correction retained existing Copilot credit, adjusting whitespace on 25 commits and moving inline credits into trailers on `a66b039`, `f16c173` and `c29ae1f`.
+- The developer confirmed Copilot generated the characterization tests in `db440cd` and ChatGPT assisted with review and verification. Both are credited.
+- ChatGPT contributed the database constraint in `622f000`, the migration and regression test in `e0578bb`, and connection cleanup in `feedc43`.
+- Each corrected commit was compared with its original. File trees, author and committer identities, timestamps, order and corresponding parent relationships matched. No test or implementation was moved to another commit. Later submission documents have their own attribution.
 
-Local paths and JWT configuration assignments appear in the Copilot exports. Review privately before staging. The PDF allows redaction only of credentials, personal information and local paths. A matching assignment may be a test value or a placeholder. Never publish actual secrets. Git line-ending conversion is disabled for `prompts/**`.
+## Conversation and delivery checks
 
-## Attribution audit
+The three Copilot exports have 33, 37 and 45 requests with cumulative IDs, representing 45 distinct requests. Overlap alone cannot demonstrate that every session was exported. Preserve each tool's native records. Redactions are limited to credentials, personal information and local file paths. If a tool cannot export or store a conversation, the assessment permits a complete verbatim copy that identifies the tool.
 
-At application revision `b041f71` there were 52 commits.
-
-- 20 OpenAI Codex commits had recognized trailers with the PDF's two blank lines.
-- 25 earlier GitHub Copilot trailers were recognized by Git but had one blank line. The PDF specifies two.
-- `c18e6f6`, `6eb44fe` and `88a362c` mention Copilot in the subject rather than a separate trailer.
-- `37085d2`, `5fae74a`, `ecc4eca` and `e408210` have no trailer. Confirm tool use for each before assigning credit.
-
-For strict formatting compliance, confirm actual contributors against the exports, obtain explicit approval for a history change, preserve a private backup and correct only message formatting and verified attribution. Retain authorship, dates, chronology and file trees. Recheck trailers, compare the resulting source tree and refresh documentation references to changed hashes. An explanatory note alone cannot supply missing per-commit trailers. No existing commit was rewritten in this review.
-
-## Delivery after approval
-
-Confirm every intended file, including exports, is tracked. Review every branch and tag before creating a bundle because `--all` includes their histories. From the repository root, replace the example filename with the applicant's full name.
+Before packaging, verify that the final commit includes the reviewed Copilot, ChatGPT and Codex records under `prompts/`. Keep the original private backups separate. Use a fresh submission checkout with only the intended local branch, since `--all` includes other references in a development repository. Run these commands **only in that isolated checkout** after the export review.
 
 ```sh
 git status --short
+git for-each-ref --format="%(refname)"
 git ls-files prompts screenshots
-git bundle create "Your Full Name.bundle" --all
-git bundle verify "Your Full Name.bundle"
+git bundle create Naveen-Mustipalli.bundle --all
+git bundle verify Naveen-Mustipalli.bundle
+git bundle list-heads Naveen-Mustipalli.bundle
 ```
 
-Use the assessment submission channel for the selected option. The PDF text shows a placeholder for the bundle upload link. Obtain the actual destination from the invitation if choosing that route.
+Confirm the bundle contains only the intended master branch and its HEAD, restore it into an empty directory and compare its tip, file tree and conversation files against the approved checkout. Submit through the private channel in the invitation. The supplied PDF contains a placeholder for the upload destination.

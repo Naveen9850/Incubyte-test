@@ -1,6 +1,6 @@
 # Evently test report
 
-**13 December 2026 · Windows · application revision `b041f71` · dependency manifest `1918f08`**
+**13 December 2026 · Windows · application revision `b3f2984` · dependency manifest `783cbf8`**
 
 Both automated suites passed. The browser and HTTP checks below used the running application with a separate, file-backed SQLite database. No production or existing application database was used.
 
@@ -9,14 +9,14 @@ Both automated suites passed. The browser and HTTP checks below used the running
 | Check | Observed result |
 | --- | --- |
 | Clean Python environment | Python 3.13.7, pinned requirements installed, `pip check` found no broken requirements |
-| API tests | 90 passed, 1 warning, 63.81 s |
+| API tests | 90 passed, 1 warning, 61.93 s |
 | API coverage | 88% combined statement and branch coverage. 646 statements, 64 missed, 160 branches, 23 partial branches |
 | Clean frontend environment | Node 24.12.0, npm 11.6.2, `npm ci` installed 263 packages from the original lockfile |
-| Frontend tests | 69 passed in 6 files, 17.47 s |
-| Frontend coverage | 95.50% lines, 93.18% statements, 84.23% branches, 92.36% functions |
+| Frontend tests | 69 passed in 6 files, 16.57 s |
+| Frontend coverage | 95.50% lines, 93.18% statements, 84.70% branches, 92.36% functions |
 | Production build | Vite 8.4.2 passed, 35 modules transformed, HTML, CSS and JavaScript emitted |
 
-**159 tests passed.** The Python suite used a new virtual environment and the repository's temporary test database fixtures. The frontend suite and build used a clean copy of the source, Vite config, HTML, public assets and unchanged package files. The frontend component tests mock API boundaries. They are separate from the live evidence below.
+**159 tests passed.** The final rerun used a clean checkout of corrected commit `43d7e62`, a new Python virtual environment and the committed npm lockfile. Pytest used temporary databases. The documented Uvicorn env-file startup and Vite startup returned HTTP 200 from `/api/health`, `/` and `/src/main.jsx`. The browser scenarios below were run earlier against the same application sources. All 54 historical trees and timestamps were verified unchanged after correcting AI attribution. The frontend component tests mock API boundaries. They are separate from the live evidence below.
 
 After [installation](../README.md#local-setup), run from `backend/` using the virtual environment's Python, then from `frontend/` respectively.
 
@@ -29,7 +29,7 @@ npm run test:coverage
 npm run build
 ```
 
-Pytest enables branch coverage in `pyproject.toml`. Starlette emitted one deprecation warning about using `httpx` with TestClient and suggested `httpx2`. No dependency was upgraded to suppress it. Vite reported plugin timing information for Tailwind during the build.
+Pytest enables branch coverage in `pyproject.toml`. Starlette emitted one deprecation warning about using `httpx` with TestClient and suggested `httpx2`. No dependency was upgraded to suppress it. The earlier verification build reported Tailwind plugin timing information.
 
 ## Live verification
 
@@ -54,14 +54,14 @@ The application ran on loopback ports 8000 and 5173. FastAPI bootstrapped a temp
 
 | Regression | Test commit | Implementation | Evidence |
 | --- | --- | --- | --- |
-| Event starts during checkout | `f348447` | `58a9e25` | Two failures before the fix, 24 catalog and booking tests passed afterward |
-| Stale inventory writes | `345aa60` | `cc859f7` | Two API failures and one frontend failure, followed by passing focused runs |
-| Deletion and foreign keys | `83ceb46` | `fec0ac0` | Two failures, then three passing targeted tests including unbooked deletion |
-| Migration rollback and integrity | `168b231` | `250bdb0` | Five failures, then five passing tests after refreshing the test connection's schema cache |
-| Custom uniqueness constraint | `e1951df` | `0107534` | One failure, then twelve passing migration and money tests |
-| Dialog accessibility and final seat | `acee544` | `02fdc7f` | Two failures, then 41 passing catalog, admin and booking tests |
+| Event starts during checkout | `bfc6ce0` | `1d301ef` | Two failures before the fix, 24 catalog and booking tests passed afterward |
+| Stale inventory writes | `5a672a5` | `c5ad4a8` | Two API failures and one frontend failure, followed by passing focused runs |
+| Deletion and foreign keys | `e5bc573` | `9f70cda` | Two failures, then three passing targeted tests including unbooked deletion |
+| Migration rollback and integrity | `927baaa` | `04d84a4` | Five failures, then five passing tests after refreshing the test connection's schema cache |
+| Custom uniqueness constraint | `aa4ec19` | `6ed4c92` | One failure, then twelve passing migration and money tests |
+| Dialog accessibility and final seat | `7e2bb0d` | `af099d4` | Two failures, then 41 passing catalog, admin and booking tests |
 
-Earlier test and feature pairs include `fba172b` and `dcc5073` for concurrent booking. The commit order is evidence of sequencing only. Search and monetary precision combined tests and implementation, and admin characterization tests followed the initial dashboard.
+Earlier test and feature pairs include `87b035f` and `2f7e7cc` for concurrent booking. The commit order is evidence of sequencing only. Search and monetary precision combined tests and implementation, and admin characterization tests followed the initial dashboard.
 
 ## Scope and limitations
 
