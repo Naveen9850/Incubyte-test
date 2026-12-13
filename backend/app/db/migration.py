@@ -1,10 +1,30 @@
 """Upgrade known SQLite schemas using the same tables as a fresh installation."""
 
+import re
+
 from sqlalchemy.schema import CreateIndex, CreateTable
 
 from app.core.money import decimal_to_paise
 from app.models.booking import Booking
 from app.models.event import Event
+
+
+def _check_constraints(db, name, sql):
+    # SQLite autoindexes have no CREATE INDEX statement to replay.
+    for _, index, _, origin, *_ in db.execute(f"PRAGMA index_list({name})"):
+        if origin == "u":
+            fields = db.execute("SELECT name FROM pragma_index_info(?)", (index,)).fetchall()
+            if name != "events" or fields != [("code",)]:
+                raise ValueError(f"Unsupported unique constraint on {name}. Manual migration required.")
+    known = re.sub(r"CHECK\s*\(\s*seats_available\s*>=\s*0\s*\)", "", sql, flags=re.I)
+    if re.search(r"\b(CHECK|AUTOINCREMENT|COLLATE|DEFAULT|GENERATED|STRICT)\b", known, re.I):
+        raise ValueError(f"Unsupported {name} schema. Manual migration required.")
+    for ref in db.execute(f"PRAGMA foreign_key_list({name})"):
+        if name != "bookings" or ref[3] not in ("user_id", "event_id") or ref[4] != "id":
+            raise ValueError(f"Unsupported reference on {name}. Manual migration required.")
+        target = "users" if ref[3] == "user_id" else "events"
+        if ref[2] != target and db.execute("SELECT 1 FROM sqlite_master WHERE name=?", (ref[2],)).fetchone():
+            raise ValueError(f"Unexpected reference to {ref[2]}. Manual migration required.")
 
 
 def _rebuild(db, dialect, table, types, monetary_columns):
@@ -48,14 +68,15 @@ def _upgrade(db, dialect):
         if not types:
             continue
         needs_upgrade = any(types.get(field) != "INTEGER" for field in prices)
+        sql = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone()[0]
         if model is Event:
-            sql = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='events'").fetchone()[0]
             needs_upgrade |= "ck_events_seats_non_negative" not in sql
         else:
             refs = {row[3]: (row[2], row[4], row[6]) for row in db.execute("PRAGMA foreign_key_list(bookings)")}
             needs_upgrade |= refs.get("event_id") != ("events", "id", "RESTRICT")
             needs_upgrade |= refs.get("user_id", ())[:2] != ("users", "id")
         if needs_upgrade:
+            _check_constraints(db, name, sql)
             _rebuild(db, dialect, table, types, prices)
 
 
